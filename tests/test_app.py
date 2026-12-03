@@ -1,3 +1,4 @@
+from tests.auth_helpers import login_test_admin
 import tempfile
 import unittest
 from pathlib import Path
@@ -14,6 +15,7 @@ class SentinelTests(unittest.TestCase):
             "DATABASE": str(Path(self.temp.name) / "test.db")
         })
         self.client = self.app.test_client()
+        login_test_admin(self.app, self.client)
         self.client.get("/")
 
         with self.client.session_transaction() as session:

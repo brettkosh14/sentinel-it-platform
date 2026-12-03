@@ -1,3 +1,4 @@
+from tests.auth_helpers import login_test_admin
 import tempfile
 import unittest
 from pathlib import Path
@@ -92,6 +93,7 @@ class HealthTests(unittest.TestCase):
 
     def test_health_dashboard(self):
         client = self.app.test_client()
+        login_test_admin(self.app, client)
 
         self.assertEqual(
             client.get("/health-center").status_code,

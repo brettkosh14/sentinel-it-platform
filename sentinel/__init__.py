@@ -9,6 +9,8 @@ from flask import (
 )
 
 from .database import get_db, close_db, init_db
+from .auth import init_auth, verify_csrf, STAFF
+from flask import g
 
 
 def create_app(test_config=None):
@@ -36,27 +38,17 @@ def create_app(test_config=None):
         if "csrf" not in session:
             session["csrf"] = secrets.token_hex(32)
 
+        is_staff = g.user['role'] in STAFF
+        scope = "" if is_staff else " WHERE owner_id = ?"
+        args = () if is_staff else (g.user['id'],)
+        rows = db.execute("SELECT * FROM tickets" + scope + " ORDER BY id DESC", args).fetchall()
         stats = {
-            "assets": db.execute(
-                "SELECT COUNT(*) FROM assets"
-            ).fetchone()[0],
-
-            "tickets": db.execute(
-                "SELECT COUNT(*) FROM tickets WHERE status != 'Resolved'"
-            ).fetchone()[0],
-
-            "incidents": db.execute(
-                "SELECT COUNT(*) FROM incidents WHERE status = 'Open'"
-            ).fetchone()[0],
-
-            "resolved": db.execute(
-                "SELECT COUNT(*) FROM tickets WHERE status = 'Resolved'"
-            ).fetchone()[0]
+            "assets": db.execute("SELECT COUNT(*) FROM assets").fetchone()[0] if is_staff else 0,
+            "incidents": db.execute("SELECT COUNT(*) FROM incidents WHERE status = 'Open'").fetchone()[0] if is_staff else 0,
+            "tickets": sum(row['status'] != 'Resolved' for row in rows),
+            "resolved": sum(row['status'] == 'Resolved' for row in rows)
         }
-
-        tickets = db.execute(
-            "SELECT * FROM tickets ORDER BY id DESC"
-        ).fetchall()
+        tickets = rows
 
         return render_template(
             "dashboard.html",
@@ -64,13 +56,6 @@ def create_app(test_config=None):
             tickets=tickets,
             csrf=session["csrf"]
         )
-
-    def verify_csrf():
-        token = session.get("csrf")
-        if not token or not secrets.compare_digest(
-            request.form.get("csrf", ""), token
-        ):
-            abort(403)
 
     @app.post("/tickets")
     def create_ticket():
@@ -86,8 +71,8 @@ def create_app(test_config=None):
 
         db = get_db()
         db.execute(
-            "INSERT INTO tickets (title, priority) VALUES (?, ?)",
-            (title, priority)
+            "INSERT INTO tickets (title, priority, owner_id) VALUES (?, ?, ?)",
+            (title, priority, g.user["id"])
         )
         db.commit()
 
@@ -119,11 +104,12 @@ def create_app(test_config=None):
         return jsonify(
             status="operational",
             application="SENTINEL",
-            version="0.2.0"
+            version="0.4.0"
         )
 
     app.register_blueprint(monitor)
 
     init_health(app)
+    init_auth(app)
 
     return app

@@ -76,21 +76,28 @@
     <small>Enterprise IT Operations & Security Platform</small>
 </header>
 <main>
-    <h2>Operations Center</h2>
-<a href="/health-center" style="color:#38bdf8">Infrastructure Health Center →</a><br>
-<a href="/monitoring" style="color:#38bdf8">Live Infrastructure Monitoring →</a>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <h2>Operations Center</h2>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+            <small>{{ g.user.username }} · {{ g.user.role|title }}</small>
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button>Sign out</button>
+        </form>
+    </div>
+{% if g.user.role != 'employee' %}<a href="/health-center" style="color:#38bdf8">Infrastructure Health Center →</a><br>{% endif %}
+{% if g.user.role != 'employee' %}<a href="/monitoring" style="color:#38bdf8">Live Infrastructure Monitoring →</a>{% endif %}
     <p class="online">● Local platform operational</p>
 
     <div class="cards">
-        <div class="card">Managed Assets
+        {% if g.user.role != 'employee' %}<div class="card">Managed Assets
             <div class="number">{{ stats.assets }}</div>
-        </div>
+        </div>{% endif %}
         <div class="card">Active Tickets
             <div class="number">{{ stats.tickets }}</div>
         </div>
-        <div class="card">Security Incidents
+        {% if g.user.role != 'employee' %}<div class="card">Security Incidents
             <div class="number">{{ stats.incidents }}</div>
-        </div>
+        </div>{% endif %}
         <div class="card">Resolved Tickets
             <div class="number">{{ stats.resolved }}</div>
         </div>
@@ -127,7 +134,7 @@
                     {{ ticket.priority }}
                 </td>
                 <td>
-                    <form method="POST"
+                    {% if g.user.role != 'employee' %}<form method="POST"
                           action="/tickets/{{ ticket.id }}/status">
                         <input type="hidden" name="csrf" value="{{ csrf }}">
                         <select name="status">
@@ -138,7 +145,7 @@
                             {% endfor %}
                         </select>
                         <button>Save</button>
-                    </form>
+                    </form>{% else %}{{ ticket.status }}{% endif %}
                 </td>
                 <td>{{ ticket.created_at }}</td>
             </tr>
@@ -147,7 +154,7 @@
             {% endfor %}
         </table>
     </section>
-    <small>SENTINEL v0.2.0 | Local Development Environment</small>
+    <small>SENTINEL v0.4.0 | Local Development Environment</small>
 </main>
 </body>
 </html>

@@ -1,3 +1,4 @@
+from tests.auth_helpers import login_test_admin
 import tempfile
 import unittest
 from pathlib import Path
@@ -19,6 +20,7 @@ class MonitoringTests(unittest.TestCase):
         })
 
         self.client = self.app.test_client()
+        login_test_admin(self.app, self.client)
 
     def tearDown(self):
         self.temp.cleanup()
