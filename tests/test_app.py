@@ -68,7 +68,7 @@ class SentinelTests(unittest.TestCase):
         }, follow_redirects=True)
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b'selected>Resolved', response.data)
+        self.assertRegex(response.data, rb'<option\s+selected>\s*Resolved\s*</option>')
 
 
 if __name__ == "__main__":
