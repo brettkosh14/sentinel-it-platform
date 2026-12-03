@@ -11,6 +11,7 @@ from flask import (
 from .database import get_db, close_db, init_db
 from .auth import init_auth, verify_csrf, STAFF
 from .assets import init_assets
+from .soc import init_soc
 from flask import g
 
 
@@ -113,5 +114,6 @@ def create_app(test_config=None):
     init_health(app)
     init_auth(app)
     init_assets(app)
+    init_soc(app)
 
     return app
