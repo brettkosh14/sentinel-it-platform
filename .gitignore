@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+instance/
+*.db
+*.sqlite3
+*.log
+credentials.json
+secrets/
+.pytest_cache/
