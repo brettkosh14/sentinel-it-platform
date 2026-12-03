@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SENTINEL | Infrastructure</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+    background: #080c14;
+    color: #e2e8f0;
+    font-family: Arial, sans-serif;
+    margin: 0;
+}
+
+header {
+    padding: 24px;
+    background: #101827;
+    border-bottom: 1px solid #253650;
+}
+
+h1 {
+    color: #38bdf8;
+    letter-spacing: 5px;
+    margin: 0;
+}
+
+a { color: #38bdf8; }
+
+main {
+    max-width: 1500px;
+    padding: 24px;
+    margin: auto;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 16px;
+}
+
+.card, section {
+    background: #111b2c;
+    border: 1px solid #253650;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+section {
+    margin-top: 20px;
+    overflow-x: auto;
+}
+
+.value {
+    color: #38bdf8;
+    font-size: 34px;
+    margin: 12px 0;
+}
+
+small { color: #94a3b8; }
+
+.track {
+    background: #080c14;
+    height: 7px;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-top: 12px;
+}
+
+.bar {
+    height: 100%;
+    width: 0;
+    background: #38bdf8;
+    transition: width .5s;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+td, th {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #253650;
+}
+
+th { color: #94a3b8; }
+
+#status { color: #4ade80; }
+
+svg {
+    width: 100%;
+    height: 220px;
+    background: #080f1c;
+    border-radius: 8px;
+}
+
+button {
+    background: #38bdf8;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>SENTINEL</h1>
+    <small>Infrastructure Monitoring System</small>
+</header>
+
+<main>
+
+<a href="/">Operations Center</a>
+
+<h2>Live Infrastructure</h2>
+<p id="status" role="status">Connecting to monitoring engine...</p>
+
+<div class="cards">
+
+    <div class="card">
+        CPU Utilization
+        <div class="value" id="cpu">--</div>
+        <small id="cores">--</small>
+        <div class="track">
+            <div class="bar" id="cpuBar"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        Memory Utilization
+        <div class="value" id="ram">--</div>
+        <small id="ramInfo">--</small>
+        <div class="track">
+            <div class="bar" id="ramBar"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        Disk Utilization
+        <div class="value" id="disk">--</div>
+        <small id="diskInfo">--</small>
+        <div class="track">
+            <div class="bar" id="diskBar"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        System Temperature
+        <div class="value" id="temp">--</div>
+        <small>Available hardware sensors</small>
+    </div>
+
+    <div class="card">
+        Download Speed
+        <div class="value" id="download">--</div>
+        <small>Network throughput</small>
+    </div>
+
+    <div class="card">
+        Upload Speed
+        <div class="value" id="upload">--</div>
+        <small>Network throughput</small>
+    </div>
+
+    <div class="card">
+        System Uptime
+        <div class="value" id="uptime">--</div>
+        <small id="os">--</small>
+    </div>
+
+    <div class="card">
+        Visible Processes
+        <div class="value" id="processCount">--</div>
+        <small>Local operating system</small>
+    </div>
+
+</div>
+
+<section>
+    <h2>Performance History</h2>
+    <p>
+        <span style="color:#38bdf8">● CPU</span>
+        &nbsp;
+        <span style="color:#a78bfa">● Memory</span>
+    </p>
+
+    <svg viewBox="0 0 600 200"
+         preserveAspectRatio="none">
+
+        <g stroke="#253650" stroke-dasharray="4">
+            <line x1="0" y1="50" x2="600" y2="50"/>
+            <line x1="0" y1="100" x2="600" y2="100"/>
+            <line x1="0" y1="150" x2="600" y2="150"/>
+        </g>
+
+        <polyline id="cpuGraph"
+            fill="none" stroke="#38bdf8"
+            stroke-width="3"/>
+
+        <polyline id="ramGraph"
+            fill="none" stroke="#a78bfa"
+            stroke-width="3"/>
+
+    </svg>
+
+    <small>Latest 60 readings · Scale: 0–100%</small>
+</section>
+
+<section>
+    <h2>Process Inventory</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>PID</th>
+                <th>Process</th>
+                <th>CPU %</th>
+                <th>Memory %</th>
+            </tr>
+        </thead>
+
+        <tbody id="processes"></tbody>
+    </table>
+</section>
+
+<p><small>SENTINEL Infrastructure Module | Local Host</small></p>
+
+</main>
+
+<script>
+let previous = null;
+let cpuHistory = [];
+let ramHistory = [];
+
+const set = (id, value) => {
+    document.getElementById(id).textContent = value;
+};
+
+function bar(id, value) {
+    const element = document.getElementById(id);
+
+    element.style.width = value + "%";
+
+    element.style.background =
+        value >= 90 ? "#f87171" :
+        value >= 75 ? "#facc15" : "#38bdf8";
+}
+
+function graph(id, data) {
+    const points = data.map((value, index) => {
+        const x = index * 600 / 59;
+        const y = 200 - value * 2;
+        return `${x},${y}`;
+    });
+
+    document.getElementById(id)
+        .setAttribute("points", points.join(" "));
+}
+
+async function update() {
+    try {
+        const response = await fetch("/api/metrics", {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Monitoring unavailable");
+        }
+
+        const m = await response.json();
+
+        set("cpu", m.cpu.percent + "%");
+        set("cores", m.cpu.cores + " logical cores");
+
+        set("ram", m.memory.percent + "%");
+
+        set("ramInfo",
+            m.memory.available_gb + " GB available");
+
+        set("disk", m.disk.percent + "%");
+
+        set("diskInfo",
+            m.disk.free_gb + " GB free");
+
+        set("temp", m.temperature === null
+            ? "N/A" : m.temperature + " °C");
+
+        const hours = Math.floor(m.uptime / 3600);
+        const minutes = Math.floor(m.uptime % 3600 / 60);
+
+        set("uptime", hours + "h " + minutes + "m");
+        set("os", m.system + " / " + m.architecture);
+        set("processCount", m.process_count);
+
+        bar("cpuBar", m.cpu.percent);
+        bar("ramBar", m.memory.percent);
+        bar("diskBar", m.disk.percent);
+
+        if (previous) {
+            const seconds = m.timestamp - previous.timestamp;
+
+            if (seconds > 0) {
+                const down = Math.max(0,
+                    m.network.bytes_received -
+                    previous.network.bytes_received
+                ) / seconds / 1024;
+
+                const up = Math.max(0,
+                    m.network.bytes_sent -
+                    previous.network.bytes_sent
+                ) / seconds / 1024;
+
+                set("download", down.toFixed(1) + " KB/s");
+                set("upload", up.toFixed(1) + " KB/s");
+            }
+        }
+
+        previous = m;
+
+        cpuHistory.push(m.cpu.percent);
+        ramHistory.push(m.memory.percent);
+
+        cpuHistory = cpuHistory.slice(-60);
+        ramHistory = ramHistory.slice(-60);
+
+        graph("cpuGraph", cpuHistory);
+        graph("ramGraph", ramHistory);
+
+        const body = document.getElementById("processes");
+        body.replaceChildren();
+
+        for (const p of m.processes) {
+            const row = document.createElement("tr");
+
+            for (const value of [
+                p.pid, p.name, p.cpu, p.memory
+            ]) {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            }
+
+            body.appendChild(row);
+        }
+
+        set("status",
+            "● Monitoring active | Updated " +
+            new Date().toLocaleTimeString());
+
+        document.getElementById("status")
+            .style.color = "#4ade80";
+
+    } catch (error) {
+        set("status", "● Monitoring connection unavailable");
+
+        document.getElementById("status")
+            .style.color = "#f87171";
+
+    } finally {
+        setTimeout(update, 3000);
+    }
+}
+
+update();
+</script>
+
+</body>
+</html>

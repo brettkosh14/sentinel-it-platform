@@ -1,4 +1,6 @@
+from .health import init_health
 import os
+from .monitoring import monitor
 import secrets
 
 from flask import (
@@ -119,5 +121,9 @@ def create_app(test_config=None):
             application="SENTINEL",
             version="0.2.0"
         )
+
+    app.register_blueprint(monitor)
+
+    init_health(app)
 
     return app
