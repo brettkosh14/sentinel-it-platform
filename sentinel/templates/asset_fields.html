@@ -1,0 +1,8 @@
+<div class="fields">
+<label>Hostname / asset name<input name="hostname" maxlength="120" required value="{{ asset.hostname if asset else '' }}"></label>
+<label>Operating system<input name="operating_system" maxlength="120" value="{{ asset.operating_system or '' if asset else '' }}"></label>
+<label>Asset type<select name="asset_type">{% for k in kinds %}<option {% if asset and asset.asset_type == k %}selected{% endif %}>{{ k }}</option>{% endfor %}</select></label>
+<label>Status<select name="status">{% for s in states %}<option {% if asset and asset.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+<label>Assigned owner<input name="owner" maxlength="120" value="{{ asset.owner if asset else '' }}"></label>
+<label>Location / lab<input name="location" maxlength="120" value="{{ asset.location if asset else '' }}"></label>
+</div>

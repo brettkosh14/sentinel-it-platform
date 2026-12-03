@@ -24,6 +24,15 @@ POLICY = {
     'monitor.metrics': STAFF,
     'infra_health.center': STAFF,
     'auth.logout': ALL,
+    'assets.index': STAFF,
+    'assets.detail': STAFF,
+    'assets.create': frozenset(('admin', 'technician')),
+    'assets.import_local': frozenset(('admin', 'technician')),
+    'assets.edit': frozenset(('admin', 'technician')),
+    'assets.add_maintenance': frozenset(('admin', 'technician')),
+    'assets.refresh_software': frozenset(('admin', 'technician')),
+    'assets.link_ticket': frozenset(('admin', 'technician')),
+    'assets.unlink_ticket': frozenset(('admin', 'technician')),
 }
 PUBLIC = {'auth.login', 'static', 'health'}
 DUMMY_HASH = None

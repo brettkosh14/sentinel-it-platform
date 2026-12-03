@@ -1,0 +1,7 @@
+# Phase 5 — Asset management (CMDB)
+
+Run the upgrade script from the clean Phase 4 repository with the virtual environment activated. Stop the Flask server and health timer before migrating. Back up instance/sentinel.db outside the repository. Run all tests before committing. No new dependencies beyond Phase 3's psutil are needed.
+
+This module adds asset profiles, local hardware import, Debian package inventory, maintenance history and ticket relationships. Employees have no access; analysts can read; technicians and administrators can edit. Mutations use CSRF validation and parameterized SQL. Retirement is a status change; assets are not deleted. Existing data is migrated in place. No network discovery or administrative privileges are used. Software inventory covers dpkg packages only; manual devices have no remote hardware or software collection. Local import represents a single host; do not copy the live database between hosts. Keep database and real inventory private. This remains a localhost development application.
+
+Run `python -m unittest discover -s tests -v` (nine new tests; 35 total if Phase 4 had 26). Test real package collection manually, as unit tests use mocked data. Open `/assets` after logging in as admin. Register an explicitly fictional lab device, link a fictional support ticket, and record actual work performed or clearly marked demo maintenance. Review `git diff`, commit only source and documentation, and never include live database files.
