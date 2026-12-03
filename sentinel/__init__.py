@@ -15,6 +15,7 @@ from .soc import init_soc
 from .incidents import init_incidents
 from .remediation import init_remediation
 from .backups import init_backups
+from .audit import init_audit
 from flask import g
 
 
@@ -121,5 +122,6 @@ def create_app(test_config=None):
     init_incidents(app)
     init_remediation(app)
     init_backups(app)
+    init_audit(app)
 
     return app
