@@ -12,6 +12,7 @@ from .database import get_db, close_db, init_db
 from .auth import init_auth, verify_csrf, STAFF
 from .assets import init_assets
 from .soc import init_soc
+from .incidents import init_incidents
 from flask import g
 
 
@@ -46,7 +47,7 @@ def create_app(test_config=None):
         rows = db.execute("SELECT * FROM tickets" + scope + " ORDER BY id DESC", args).fetchall()
         stats = {
             "assets": db.execute("SELECT COUNT(*) FROM assets").fetchone()[0] if is_staff else 0,
-            "incidents": db.execute("SELECT COUNT(*) FROM incidents WHERE status = 'Open'").fetchone()[0] if is_staff else 0,
+            "incidents": db.execute("SELECT COUNT(*) FROM incidents WHERE status != 'Closed'").fetchone()[0] if is_staff else 0,
             "tickets": sum(row['status'] != 'Resolved' for row in rows),
             "resolved": sum(row['status'] == 'Resolved' for row in rows)
         }
@@ -115,5 +116,6 @@ def create_app(test_config=None):
     init_auth(app)
     init_assets(app)
     init_soc(app)
+    init_incidents(app)
 
     return app
