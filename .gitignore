@@ -10,3 +10,8 @@ instance/
 credentials.json
 secrets/
 .pytest_cache/
+
+# Phase 12 local build and coverage files
+.ruff_cache/
+.coverage
+htmlcov/

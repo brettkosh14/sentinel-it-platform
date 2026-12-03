@@ -1,0 +1,57 @@
+name: SENTINEL CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sentinel-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests and code checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-service.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt -r requirements-service.txt ruff
+      - name: Check dependencies
+        run: python -m pip check
+      - name: Compile Python source
+        run: python -m compileall -q sentinel tests scripts run.py
+      - name: Check undefined names and exports
+        run: python -m ruff check --select F821,F822,F823 sentinel tests scripts run.py
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -v
+  dependency-audit:
+    name: Dependency vulnerability scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install audit tool
+        run: python -m pip install pip-audit
+      - name: Audit application and service dependencies
+        run: python -m pip_audit -r requirements.txt -r requirements-service.txt --strict
