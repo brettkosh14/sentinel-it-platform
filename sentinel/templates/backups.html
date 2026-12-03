@@ -1,0 +1,9 @@
+{% extends 'asset_layout.html' %}
+{% block content %}
+<h2>Backup &amp; Recovery Center</h2>
+<p class="muted">Administrator only · SQLite snapshots · Local storage</p>
+{% if message %}<section role="status" style="border-color:{{ '#f87171' if error else '#4ade80' }}">{{ message }}</section>{% endif %}
+<div class="cards"><div class="card">Stored snapshots<div class="number">{{ items|length }}</div></div><div class="card">Default retention<div class="number">10</div><small>Damaged snapshots are preserved</small></div><div class="card">Recovery mode<div class="number">Isolated</div><small>No live database replacement</small></div></div>
+<section><h3>Create a consistent database snapshot</h3><p>Snapshots contain sensitive account and operational data. Keep them private and copy them to encrypted external storage for disaster protection.</p><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button name="action" value="create">Create backup</button></form></section>
+<section><h3>Backup inventory</h3><table><thead><tr><th>Snapshot (UTC)</th><th>Size</th><th>Verification / recovery</th></tr></thead><tbody>{% for item in items %}<tr><td>{{ item.name }}</td><td>{{ item.size }} bytes</td><td><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="name" value="{{ item.name }}"><button name="action" value="verify">Verify integrity</button> <button class="secondary" name="action" value="drill">Run recovery drill</button></form></td></tr>{% else %}<tr><td colspan="3">No snapshots yet.</td></tr>{% endfor %}</tbody></table></section>
+{% endblock %}

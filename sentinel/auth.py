@@ -31,6 +31,8 @@ POLICY = {
     'remediation.submit': frozenset(('admin','technician')),
     'remediation.approve': frozenset(('admin',)),
     'remediation.reject': frozenset(('admin',)),
+    'backups.index': frozenset(('admin',)),
+    'backups.action': frozenset(('admin',)),
     'incidents.create': frozenset(('admin', 'analyst')),
     'incidents.detail': frozenset(('admin', 'analyst')),
     'incidents.update': frozenset(('admin', 'analyst')),
