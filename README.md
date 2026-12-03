@@ -6,6 +6,19 @@
 
 SENTINEL is an independent, AI-assisted portfolio project that integrates service desk operations, Linux monitoring, asset inventory and security incident response in a single local Flask application. Its goal is to demonstrate practical IT administration, troubleshooting, secure application design and reproducible testing in an authorized lab. It is not a production SIEM or a replacement for enterprise security software.
 
+
+## Portfolio showcase
+
+![SENTINEL Operations Center](docs/screenshots/overview.webp)
+
+SENTINEL includes an isolated portfolio demonstration
+environment with fictional enterprise records and
+simulated infrastructure readings.
+
+[Explore the full application showcase](docs/portfolio-showcase.md)
+
+[Launch the demonstration environment](docs/portfolio-demo.md)
+
 ## Capabilities
 
 | Module | Implementation |
