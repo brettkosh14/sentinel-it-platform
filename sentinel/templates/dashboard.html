@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SENTINEL | Operations Center</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #080c14;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+        }
+        header {
+            padding: 24px;
+            border-bottom: 1px solid #23334a;
+            background: #101827;
+        }
+        header h1 {
+            color: #38bdf8;
+            letter-spacing: 5px;
+            margin: 0;
+        }
+        small { color: #94a3b8; }
+        main { padding: 24px; max-width: 1400px; margin: auto; }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        .card, section {
+            background: #111b2c;
+            border: 1px solid #253650;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .number {
+            font-size: 38px;
+            color: #38bdf8;
+            margin-top: 10px;
+        }
+        section { margin-top: 20px; overflow-x: auto; }
+        input, select, button {
+            background: #080f1c;
+            color: #e2e8f0;
+            border: 1px solid #334155;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 4px;
+        }
+        input { max-width: 100%; width: 350px; }
+        button {
+            background: #38bdf8;
+            color: #080c14;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            text-align: left;
+            padding: 14px;
+            border-bottom: 1px solid #253650;
+        }
+        th { color: #94a3b8; }
+        .Critical { color: #f87171; }
+        .High { color: #fb923c; }
+        .Medium { color: #facc15; }
+        .Low { color: #4ade80; }
+        .online { color: #4ade80; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>SENTINEL</h1>
+    <small>Enterprise IT Operations & Security Platform</small>
+</header>
+<main>
+    <h2>Operations Center</h2>
+    <p class="online">● Local platform operational</p>
+
+    <div class="cards">
+        <div class="card">Managed Assets
+            <div class="number">{{ stats.assets }}</div>
+        </div>
+        <div class="card">Active Tickets
+            <div class="number">{{ stats.tickets }}</div>
+        </div>
+        <div class="card">Security Incidents
+            <div class="number">{{ stats.incidents }}</div>
+        </div>
+        <div class="card">Resolved Tickets
+            <div class="number">{{ stats.resolved }}</div>
+        </div>
+    </div>
+
+    <section>
+        <h2>Create Support Ticket</h2>
+        <form method="POST" action="/tickets">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input name="title" placeholder="Describe the issue"
+                   maxlength="200" required>
+            <select name="priority">
+                <option>Low</option>
+                <option selected>Medium</option>
+                <option>High</option>
+                <option>Critical</option>
+            </select>
+            <button>Create Ticket</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Service Desk</h2>
+        <table>
+            <tr>
+                <th>ID</th><th>Issue</th><th>Priority</th>
+                <th>Status</th><th>Created (UTC)</th>
+            </tr>
+            {% for ticket in tickets %}
+            <tr>
+                <td>#{{ ticket.id }}</td>
+                <td>{{ ticket.title }}</td>
+                <td class="{{ ticket.priority }}">
+                    {{ ticket.priority }}
+                </td>
+                <td>
+                    <form method="POST"
+                          action="/tickets/{{ ticket.id }}/status">
+                        <input type="hidden" name="csrf" value="{{ csrf }}">
+                        <select name="status">
+                            {% for status in ["Open", "In Progress", "Resolved"] %}
+                            <option {% if status == ticket.status %}selected{% endif %}>
+                                {{ status }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <button>Save</button>
+                    </form>
+                </td>
+                <td>{{ ticket.created_at }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">No support tickets yet.</td></tr>
+            {% endfor %}
+        </table>
+    </section>
+    <small>SENTINEL v0.2.0 | Local Development Environment</small>
+</main>
+</body>
+</html>
