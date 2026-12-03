@@ -13,6 +13,7 @@ from .auth import init_auth, verify_csrf, STAFF
 from .assets import init_assets
 from .soc import init_soc
 from .incidents import init_incidents
+from .remediation import init_remediation
 from flask import g
 
 
@@ -117,5 +118,6 @@ def create_app(test_config=None):
     init_assets(app)
     init_soc(app)
     init_incidents(app)
+    init_remediation(app)
 
     return app
